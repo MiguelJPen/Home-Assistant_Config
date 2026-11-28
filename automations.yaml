@@ -2275,18 +2275,30 @@
         entity_id: alarm_control_panel.el_nino_alarm
         state: disarmed
       sequence:
-      - action: cover.set_cover_position
-        metadata: {}
-        target:
+      - if:
+        - condition: numeric_state
           entity_id: cover.main_bathroom_blind
-        data:
-          position: 20
-      - action: cover.set_cover_position
-        metadata: {}
-        target:
+          attribute: current_position
+          below: 20
+        then:
+        - action: cover.set_cover_position
+          metadata: {}
+          target:
+            entity_id: cover.main_bathroom_blind
+          data:
+            position: 20
+      - if:
+        - condition: numeric_state
           entity_id: cover.living_room_blind
-        data:
-          position: 27
+          below: 27
+          attribute: current_position
+        then:
+        - action: cover.set_cover_position
+          metadata: {}
+          target:
+            entity_id: cover.living_room_blind
+          data:
+            position: 27
   mode: single
 - id: '1739008125474'
   alias: Reset room occupation switches
