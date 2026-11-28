@@ -75,6 +75,9 @@ recorder:
       - sensor.security_lights_power
       - sensor.south_irrigation_statistics
       - sensor.total_solar_power
+      - sensor.total_energy_from_grid_to_home
+      - sensor.total_energy_from_home_to_grid
+      - sensor.calculated_energy_from_home_to_grid
 
   exclude:
     entity_globs:

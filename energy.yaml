@@ -2,17 +2,17 @@
 # For measuring consumption in separated periods
 utility_meter:
   hourly_energy:
-    source: sensor.inverter_total_energy_bought
+    source: sensor.total_energy_from_grid_to_home
     cycle: hourly
   daily_energy:
-    source: sensor.inverter_total_energy_bought
+    source: sensor.total_energy_from_grid_to_home
     cycle: daily
     tariffs:
       - valle
       - llana
       - punta
   monthly_energy:
-    source: sensor.inverter_total_energy_bought
+    source: sensor.total_energy_from_grid_to_home
     cycle: monthly
     tariffs:
       - valle
@@ -46,6 +46,26 @@ template:
       {% set punta = states('sensor.daily_energy_punta') | float(0) %}
 
       {{ valle + llana + punta }}
+
+  - name: "Total power from grid to home"
+    default_entity_id: sensor.total_power_from_grid_to_home
+    unit_of_measurement: "W"
+    device_class: power
+    state_class: measurement
+    availability: >
+      {{ is_number(states('sensor.inverter_external_ct_l1_power')) }}
+    state: >
+      {{ [states('sensor.inverter_external_ct_l1_power') | float(0), 0] | max }}
+
+  - name: "Total power from home to grid"
+    default_entity_id: sensor.total_power_from_home_to_grid
+    unit_of_measurement: "W"
+    device_class: power
+    state_class: measurement
+    availability: >
+      {{ is_number(states('sensor.inverter_external_ct_l1_power')) }}
+    state: >
+      {{ [states('sensor.inverter_external_ct_l1_power') | float(0), 0] | min | abs }}
 
   - name: Coste de la energía ahora
     default_entity_id: sensor.energy_cost_now
