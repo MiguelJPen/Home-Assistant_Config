@@ -1,5 +1,7 @@
 # Home Assistant configuration
 
+I'm **MiguelJPen**, and this is my Home Assistant configuration. I'm sharing it in case you find it useful for your own setup.
+
 This repository contains the configuration for a Home Assistant installation that manages energy, climate, security, lighting, and outdoor equipment. [`configuration.yaml`](configuration.yaml) loads the main configuration. The [ESPHome README](esphome/README.md) covers the firmware for the devices that connect to Home Assistant. [Home Assistant documentation](https://www.home-assistant.io/docs/)
 
 ## Configuration layout
