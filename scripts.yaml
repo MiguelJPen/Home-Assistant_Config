@@ -157,19 +157,19 @@ guest_room_security_ligths_bathroom_event:
 arrive_home:
   alias: Action - Arrive Home
   sequence:
-  - service: button.press
-    data: {}
+  - data: {}
     target:
       entity_id: button.path_gate
+    action: button.press
   - delay:
       hours: 0
       minutes: 0
-      seconds: 8
+      seconds: 5
       milliseconds: 0
-  - service: cover.toggle
-    data: {}
+  - data: {}
     target:
       entity_id: cover.main_gate
+    action: cover.toggle
   - if:
     - condition: sun
       before: sunrise
@@ -177,23 +177,23 @@ arrive_home:
       before_offset: -00:20:00
       after_offset: 00:20:00
     then:
-    - service: light.turn_on
-      data: {}
+    - data: {}
       target:
         entity_id:
         - light.luz_del_garaje
         - light.front_porch
+      action: light.turn_on
     - delay:
         hours: 0
         minutes: 2
         seconds: 30
         milliseconds: 0
-    - service: light.turn_off
-      data: {}
+    - data: {}
       target:
         entity_id:
         - light.luz_del_garaje
         - light.front_porch
+      action: light.turn_off
   mode: single
   icon: mdi:human-greeting-variant
 open_yard_awning:
