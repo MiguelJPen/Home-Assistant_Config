@@ -74,7 +74,9 @@ template:
 
 - trigger:
     - platform: state
-      entity_id: weather.aemet 
+      entity_id:
+        - weather.aemet
+        - weather.aemet_madrid
     - platform: time_pattern
       hours: /3
   action:
@@ -100,7 +102,9 @@ template:
 
 - trigger:
     - platform: state
-      entity_id: weather.aemet 
+      entity_id:
+        - weather.aemet
+        - weather.aemet_madrid
     - platform: time_pattern
       hours: /1
       minutes: 0
