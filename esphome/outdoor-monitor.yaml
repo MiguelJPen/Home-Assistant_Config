@@ -117,6 +117,21 @@ sensor:
 
       return (pm25_idx > pm10_idx) ? pm25_idx : pm10_idx;
 
+binary_sensor:
+  - platform: sen6x
+    fan_error:
+      name: Fan Error
+    fan_speed_warning:
+      name: Fan Speed Warning
+    rht_error:
+      name: RH/T Error
+    gas_error:
+      name: Gas Error
+    co2_error:
+      name: CO2 Error
+    pm_error:
+      name: PM Error
+
 text_sensor:
   - platform: template
     name: "Air Quality"
