@@ -315,7 +315,7 @@
   triggers:
   - entity_id:
     - alarm_control_panel.el_nino_alarm
-    from: Triggered
+    from: triggered
     to: armed_away
     trigger: state
   - entity_id:
