@@ -119,7 +119,7 @@ Home Assistant relays the ESPHome actions between the pool and irrigation contro
 
 **Zigbee wireless switch actions** translates selected Zigbee2MQTT MQTT messages into local helper, switch, and button actions. **Control Zigbee joining time** starts `timer.zigbee_permit_join` when joining is enabled, cancels it when joining is switched off, and turns off permit-join when the timer expires.
 
-**Recover Zigbee switches that must always be on** watches the `switch.zigbee_always_on_switches` group. It has a switch-on branch for off members and Telegram alerts for unavailable or unknown members. Check the MQTT topics, the bridge permit-join entity, and group membership when migrating the coordinator or renaming devices. [Zigbee automations](automations.yaml#L1913) · [Switch recovery](automations.yaml#L2495)
+**Recover Zigbee switches that must always be on** watches the `switch.zigbee_always_on_switches` group. Each member's state change starts its own recovery run. If a switch stays off, the automation tries to turn it back on after 10 seconds, then retries at one and three minutes while it remains off. A member that stays unavailable or unknown for two minutes gets its own Telegram alert. A run stops when that member changes state or leaves the group. Check the MQTT topics, the bridge permit-join entity, and group membership when migrating the coordinator or renaming devices. [Zigbee automations](automations.yaml#L1913) · [Switch recovery](automations.yaml#L2495)
 
 ## Connectivity and power outages
 
