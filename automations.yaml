@@ -2659,3 +2659,380 @@
       - data: {}
         action: script.arrive_home
   mode: single
+- id: '1787324447976'
+  alias: Awning control
+  description: ''
+  triggers:
+  - trigger: sun.elevation_crossed_threshold
+    options:
+      for: 00:00:00
+      threshold:
+        type: above
+        value:
+          active_choice: number
+          number: 14
+    id: sun_rising_over_patio
+    alias: Sun rising over patio
+  - trigger: sun.elevation_crossed_threshold
+    options:
+      threshold:
+        type: below
+        value:
+          active_choice: number
+          number: 28
+    alias: Sun setting - First step
+    id: sun_setting_first
+  - alias: Sun setting - Second step
+    trigger: sun.elevation_crossed_threshold
+    options:
+      threshold:
+        type: below
+        value:
+          active_choice: number
+          number: 14.5
+    id: sun_setting_second
+  - alias: Sun setting - Third step
+    trigger: sun.elevation_crossed_threshold
+    options:
+      threshold:
+        type: below
+        value:
+          active_choice: number
+          number: 13
+    id: sun_setting_third
+  - alias: Pluviometer changed
+    trigger: state
+    entity_id:
+    - sensor.weather_station_precipitation
+    id: pluviometer_changed
+  - alias: No rain for 60 minutes
+    trigger: state
+    entity_id:
+    - sensor.weather_station_precipitation
+    id: rain_dry_60m
+    for:
+      hours: 1
+      minutes: 0
+      seconds: 0
+  conditions: []
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id:
+        - pluviometer_changed
+      - condition: template
+        value_template: "{{ trigger.from_state is not none\n   and trigger.to_state
+          is not none\n   and trigger.from_state.state not in ['unknown', 'unavailable']\n
+          \  and trigger.to_state.state not in ['unknown', 'unavailable']\n   and
+          (trigger.to_state.state | float(0))\n       > (trigger.from_state.state
+          | float(0)) }}\n"
+      - condition: numeric_state
+        entity_id: cover.yard_awning
+        attribute: current_position
+        below: 100
+      sequence:
+      - action: cover.open_cover
+        metadata: {}
+        target:
+          entity_id: cover.yard_awning
+        data: {}
+    - conditions:
+      - condition: trigger
+        id:
+        - rain_dry_60m
+      sequence:
+      - choose:
+        - conditions:
+          - condition: or
+            conditions:
+            - condition: and
+              conditions:
+              - condition: sun.is_ascending
+                options: {}
+              - condition: sun.elevation
+                options:
+                  threshold:
+                    type: above
+                    value:
+                      active_choice: number
+                      number: 14
+            - condition: and
+              conditions:
+              - condition: sun.is_descending
+                options: {}
+              - condition: sun.elevation
+                options:
+                  threshold:
+                    type: above
+                    value:
+                      active_choice: number
+                      number: 28
+          - condition: numeric_state
+            entity_id: sensor.aemet_daily_forecast_temperature
+            above: 25
+          - condition: numeric_state
+            entity_id: sensor.house_temperature
+            above: 23
+          - condition: not
+            conditions:
+            - condition: cover.awning_is_closed
+              target:
+                entity_id: cover.yard_awning
+              options:
+                behavior: any
+                for: 00:00:00
+          sequence:
+          - action: cover.close_cover
+            target:
+              entity_id: cover.yard_awning
+            data: {}
+        - conditions:
+          - condition: sun.is_descending
+            options: {}
+          - condition: sun.elevation
+            options:
+              threshold:
+                type: above
+                value:
+                  active_choice: number
+                  number: 14
+          - condition: numeric_state
+            entity_id: sensor.aemet_daily_forecast_temperature
+            above: 25
+          - condition: numeric_state
+            entity_id: sensor.house_temperature
+            above: 23
+          sequence:
+          - action: cover.set_cover_position
+            target:
+              entity_id: cover.yard_awning
+            data:
+              position: 25
+        - conditions:
+          - condition: sun.is_descending
+            options: {}
+          - condition: sun.elevation
+            options:
+              threshold:
+                type: above
+                value:
+                  active_choice: number
+                  number: 12
+          - condition: numeric_state
+            entity_id: sensor.aemet_daily_forecast_temperature
+            above: 25
+          - condition: numeric_state
+            entity_id: sensor.house_temperature
+            above: 23
+          sequence:
+          - action: cover.set_cover_position
+            target:
+              entity_id: cover.yard_awning
+            data:
+              position: 50
+        default:
+        - if:
+          - condition: numeric_state
+            entity_id: cover.yard_awning
+            attribute: current_position
+            below: 100
+          then:
+          - action: cover.open_cover
+            target:
+              entity_id: cover.yard_awning
+            data: {}
+    - conditions:
+      - condition: trigger
+        id:
+        - sun_rising_over_patio
+      - condition: sun.is_ascending
+        options: {}
+      - condition: numeric_state
+        entity_id: sensor.aemet_daily_forecast_temperature
+        above: 25
+      - condition: template
+        value_template: "{{ (as_timestamp(now())\n    - as_timestamp(states.sensor.weather_station_precipitation.last_changed))
+          >= 3600 }}\n"
+      - condition: numeric_state
+        entity_id: sensor.house_temperature
+        above: 23
+      sequence:
+      - action: cover.close_cover
+        metadata: {}
+        target:
+          entity_id: cover.yard_awning
+        data: {}
+    - conditions:
+      - condition: trigger
+        id:
+        - sun_setting_first
+      - condition: sun.is_descending
+        options: {}
+      - condition: template
+        value_template: "{{ (as_timestamp(now())\n    - as_timestamp(states.sensor.weather_station_precipitation.last_changed))
+          >= 3600 }}\n"
+      - condition: numeric_state
+        entity_id: cover.yard_awning
+        attribute: current_position
+        below: 25
+      sequence:
+      - action: cover.set_cover_position
+        metadata: {}
+        target:
+          entity_id: cover.yard_awning
+        data:
+          position: 25
+    - conditions:
+      - condition: trigger
+        id:
+        - sun_setting_second
+      - condition: sun.is_descending
+        options: {}
+      - condition: template
+        value_template: "{{ (as_timestamp(now())\n    - as_timestamp(states.sensor.weather_station_precipitation.last_changed))
+          >= 3600 }}\n"
+      - condition: numeric_state
+        entity_id: cover.yard_awning
+        attribute: current_position
+        below: 50
+      sequence:
+      - action: cover.set_cover_position
+        metadata: {}
+        target:
+          entity_id: cover.yard_awning
+        data:
+          position: 50
+    - conditions:
+      - condition: trigger
+        id:
+        - sun_setting_third
+      - condition: sun.is_descending
+        options: {}
+      - condition: numeric_state
+        entity_id: cover.yard_awning
+        attribute: current_position
+        below: 100
+      sequence:
+      - action: cover.open_cover
+        metadata: {}
+        target:
+          entity_id: cover.yard_awning
+        data: {}
+  mode: restart
+- id: '1787605224971'
+  alias: EV Charging
+  description: ''
+  triggers:
+  - trigger: state
+    entity_id:
+    - sensor.pvpc
+    attribute: period
+    id: non_valle_period
+    from:
+    - P3
+  - trigger: state
+    entity_id:
+    - sensor.pvpc
+    attribute: period
+    to:
+    - P3
+    id: valle_period
+  - trigger: numeric_state
+    entity_id:
+    - sensor.total_power_from_home_to_grid
+    for:
+      hours: 0
+      minutes: 5
+      seconds: 0
+    above: 1600
+    id: energy_flowing_to_grid
+  - trigger: numeric_state
+    entity_id:
+    - sensor.total_power_from_grid_to_home
+    for:
+      hours: 0
+      minutes: 10
+      seconds: 0
+    above: 200
+    id: energy_flowing_to_home
+  - trigger: alarm_control_panel.armed_away
+    target:
+      entity_id: alarm_control_panel.el_nino_alarm
+    options:
+      for: 00:00:00
+    id: alarm_armed_away
+  - trigger: alarm_control_panel.disarmed
+    target:
+      entity_id: alarm_control_panel.el_nino_alarm
+    options:
+      for: 00:00:00
+    id: alarm_disarmed
+  conditions: []
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id:
+        - valle_period
+        - energy_flowing_to_grid
+      - condition: alarm_control_panel.is_disarmed
+        target:
+          entity_id: alarm_control_panel.el_nino_alarm
+        options:
+          for: 00:00:00
+      sequence:
+      - action: switch.turn_on
+        metadata: {}
+        target:
+          entity_id: switch.electric_vehicle_plug
+        data: {}
+    - conditions:
+      - condition: trigger
+        id:
+        - non_valle_period
+        - alarm_armed_away
+      sequence:
+      - action: switch.turn_off
+        metadata: {}
+        target:
+          entity_id: switch.electric_vehicle_plug
+        data: {}
+    - conditions:
+      - condition: trigger
+        id:
+        - alarm_disarmed
+      - condition: or
+        conditions:
+        - condition: numeric_state
+          entity_id: sensor.total_power_from_home_to_grid
+          above: 1600
+        - condition: state
+          entity_id: sensor.pvpc
+          state:
+          - P3
+          attribute: period
+      sequence:
+      - action: switch.turn_on
+        metadata: {}
+        target:
+          entity_id: switch.electric_vehicle_plug
+        data: {}
+    - conditions:
+      - condition: trigger
+        id:
+        - energy_flowing_to_home
+      - condition: not
+        conditions:
+        - condition: state
+          entity_id: sensor.pvpc
+          state:
+          - P3
+          attribute: period
+      sequence:
+      - action: switch.turn_off
+        metadata: {}
+        target:
+          entity_id: switch.electric_vehicle_plug
+        data: {}
+  mode: single
